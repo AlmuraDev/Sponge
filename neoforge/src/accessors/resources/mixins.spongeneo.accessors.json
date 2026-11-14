@@ -5,6 +5,7 @@
   "mixins": [
     "neoforge.common.util.BlockSnapshotAccessor_Neo",
     "neoforge.registries.RegistrySnapshotAccessor_Neo",
+    "neoforge.server.permission.PermissionAPIAccessor_Neo",
     "world.level.block.entity.AbstractFurnaceBlockEntityAccessor_Neo"
   ]
 }
