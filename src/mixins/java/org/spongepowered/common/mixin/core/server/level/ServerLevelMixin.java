@@ -85,6 +85,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.saveddata.WeatherData;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.level.storage.SavedDataStorage;
 import net.minecraft.world.level.storage.ServerLevelData;
@@ -253,6 +254,19 @@ public abstract class ServerLevelMixin extends LevelMixin implements ServerLevel
             }
         }
         return this.impl$gameRules;
+    }
+
+    /**
+     * On a dedicated server the constructor sets the level data's game type to the server default. Vanilla levels share
+     * the server's data, but a Sponge world has its own, so this wiped each world's game mode on every load.
+     */
+    @Redirect(method = "<init>", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/world/level/storage/ServerLevelData;setGameType(Lnet/minecraft/world/level/GameType;)V"))
+    private void impl$keepPerWorldGameType(final ServerLevelData levelData, final GameType gameType, final MinecraftServer server) {
+        if (levelData instanceof PrimaryLevelData && levelData != server.getWorldData().overworldData()) {
+            return;
+        }
+        levelData.setGameType(gameType);
     }
 
     @Inject(method = "<init>", at = @At("TAIL"))
