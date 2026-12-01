@@ -223,10 +223,15 @@ public abstract class AbstractContainerMenuMixin_Inventory implements TrackedCon
             this.shadow$doClick(slotId, dragType, clickType, player);
             return;
         }
-        final PhaseContext<@NonNull ?> context = PhaseTracker.getWorldInstance((ServerLevel) player.level()).getPhaseContext();
-        final TransactionalCaptureSupplier transactor = context.getTransactor();
-        try (final EffectTransactor ignored = transactor.logClickContainer(menu, slotId, dragType, clickType, player)) {
+        if (TrackingUtil.containerClickLogged) {
+            // The click packet already logged this click around clicked()
             this.shadow$doClick(slotId, dragType, clickType, player);
+        } else {
+            final PhaseContext<@NonNull ?> context = PhaseTracker.getWorldInstance((ServerLevel) player.level()).getPhaseContext();
+            final TransactionalCaptureSupplier transactor = context.getTransactor();
+            try (final EffectTransactor ignored = transactor.logClickContainer(menu, slotId, dragType, clickType, player)) {
+                this.shadow$doClick(slotId, dragType, clickType, player);
+            }
         }
         if (this.impl$dirty) {
             this.shadow$sendAllDataToRemote();
@@ -405,7 +410,9 @@ public abstract class AbstractContainerMenuMixin_Inventory implements TrackedCon
         final PhaseContext<?> phaseContext = phaseTracker.getPhaseContext();
         if (phaseTracker.onSidedThread() &&
                  !(phaseContext.isRestoring() // do not capture when block restoring & initial sync on inventory open
-                || phaseContext instanceof TileEntityTickContext)) { // do not capture for open inventories when ticking BlockEntities
+                || phaseContext instanceof TileEntityTickContext // do not capture for open inventories when ticking BlockEntities
+                || TrackingUtil.syncingMenusAfterBlockEntities // nor what block entities changed in them this tick
+                || TrackingUtil.syncingModMessageMenu)) { // nor what a mod's network message changed in them
             final ItemStackSnapshot oldItem = ItemStackUtil.snapshotOf(oldStack);
             final ItemStackSnapshot newItem = ItemStackUtil.snapshotOf(newStack);
             try {
