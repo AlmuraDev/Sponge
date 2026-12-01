@@ -92,6 +92,25 @@ import java.util.function.Supplier;
 @SuppressWarnings({"unchecked", "rawtypes"})
 public final class TrackingUtil {
 
+    /**
+     * True while open menus are synchronized right after a world's block entities ticked. The slot changes found then were
+     * made by block entities (machines, pipes, hoppers), not by the viewing players, so they are not captured as player
+     * slot transactions. Server thread only.
+     */
+    public static boolean syncingMenusAfterBlockEntities;
+
+    /**
+     * True while a container click packet is handled: the click was already logged around the menu's clicked call, so
+     * AbstractContainerMenu#doClick doesn't log it a second time. Server thread only.
+     */
+    public static boolean containerClickLogged;
+
+    /**
+     * True while an open menu is synchronized at the end of a mod's network message (custom payload packet). Its changes
+     * were made by the mod's handler, not by a click, so they are not captured as slot transactions. Server thread only.
+     */
+    public static boolean syncingModMessageMenu;
+
     public static final Marker ENTITY_TICK = MarkerManager.getMarker("ENTITY TICK");
     public static final Marker BLOCK_ENTITY_TICK = MarkerManager.getMarker("TILE ENTITY TICK");
     public static final Marker PLAYER_TICK = MarkerManager.getMarker("PLAYER TICK");

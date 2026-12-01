@@ -706,6 +706,30 @@ public abstract class ServerLevelMixin extends LevelMixin implements ServerLevel
         return original.call(instance, pos, type);
     }
 
+    /**
+     * Block entities change the containers players have open (a machine processing, a pipe or hopper moving items). Sponge
+     * already synchronizes the viewers of vanilla style containers during the block entity's own tick, but a mod's machine
+     * keeps its inventory itself, so its viewers aren't known. Synchronizing every open menu of this world's players once
+     * all block entities ticked attributes those changes to the tick; otherwise the viewer's next packet finds them and
+     * logs them as slot transactions without an event. Players' own clicks are processed earlier, in their packets.
+     */
+    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;tickBlockEntities()V", shift = At.Shift.AFTER))
+    private void impl$syncMenusAfterBlockEntities(final BooleanSupplier hasTimeLeft, final CallbackInfo ci) {
+        if (this.players.isEmpty()) {
+            return;
+        }
+        TrackingUtil.syncingMenusAfterBlockEntities = true;
+        try {
+            for (final ServerPlayer player : List.copyOf(this.players)) {
+                if (player.containerMenu != player.inventoryMenu) {
+                    player.containerMenu.broadcastChanges();
+                }
+            }
+        } finally {
+            TrackingUtil.syncingMenusAfterBlockEntities = false;
+        }
+    }
+
     @Inject(
         method = "tick",
         at = @At(
