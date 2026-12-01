@@ -59,6 +59,7 @@ import org.spongepowered.common.bridge.world.inventory.AbstractContainerMenu_Inv
 import org.spongepowered.common.bridge.world.inventory.container.MenuBridge;
 import org.spongepowered.common.event.tracking.PhaseContext;
 import org.spongepowered.common.event.tracking.PhaseTracker;
+import org.spongepowered.common.event.tracking.TrackingUtil;
 import org.spongepowered.common.event.tracking.context.transaction.EffectTransactor;
 import org.spongepowered.common.event.tracking.context.transaction.TransactionalCaptureSupplier;
 import org.spongepowered.common.inventory.custom.SpongeInventoryMenu;
@@ -128,6 +129,29 @@ public class ServerGamePacketListenerImplMixin_Inventory {
                 }
             }
             menu.sendAllDataToRemote();
+        }
+    }
+
+    /**
+     * Logs the click around the menu's clicked call, not only around vanilla's doClick: mods that handle some clicks in their
+     * own clicked override (e.g. BuildCraft's phantom filter slots) never reach doClick, and their slot changes were then
+     * logged without a click event. doClick doesn't log the click again while this one is open.
+     */
+    @WrapOperation(method = "handleContainerClick", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/world/inventory/AbstractContainerMenu;clicked(IILnet/minecraft/world/inventory/ContainerInput;Lnet/minecraft/world/entity/player/Player;)V"))
+    private void impl$logClickAroundClicked(final AbstractContainerMenu menu, final int slotNum, final int buttonNum, final ContainerInput input,
+        final net.minecraft.world.entity.player.Player player, final Operation<Void> original) {
+        if (TrackingUtil.containerClickLogged) {
+            original.call(menu, slotNum, buttonNum, input, player);
+            return;
+        }
+        final PhaseContext<@NonNull ?> context = PhaseTracker.getWorldInstance(this.player.level()).getPhaseContext();
+        final TransactionalCaptureSupplier transactor = context.getTransactor();
+        TrackingUtil.containerClickLogged = true;
+        try (final EffectTransactor ignored = transactor.logClickContainer(menu, slotNum, buttonNum, input, player)) {
+            original.call(menu, slotNum, buttonNum, input, player);
+        } finally {
+            TrackingUtil.containerClickLogged = false;
         }
     }
 

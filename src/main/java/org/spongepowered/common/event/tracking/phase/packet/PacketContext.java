@@ -25,6 +25,7 @@
 package org.spongepowered.common.event.tracking.phase.packet;
 
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.data.type.HandType;
 import org.spongepowered.api.entity.living.player.server.ServerPlayer;
@@ -32,6 +33,7 @@ import org.spongepowered.api.item.inventory.ItemStack;
 import org.spongepowered.api.item.inventory.ItemStackSnapshot;
 import org.spongepowered.common.event.tracking.PhaseContext;
 import org.spongepowered.common.event.tracking.PhaseTracker;
+import org.spongepowered.common.event.tracking.TrackingUtil;
 import org.spongepowered.common.event.tracking.context.transaction.EffectTransactor;
 import org.spongepowered.common.event.tracking.context.transaction.TransactionalCaptureSupplier;
 import org.spongepowered.common.event.tracking.context.transaction.effect.BroadcastInventoryChangesEffect;
@@ -132,8 +134,15 @@ public class PacketContext<P extends PacketContext<P>> extends PhaseContext<P> {
         final TransactionalCaptureSupplier transactor = this.getTransactor();
         if (this.packetPlayer != null) {
             transactor.logPlayerInventoryChange(this.packetPlayer, PlayerInventoryTransaction.EventCreator.STANDARD);
+            // A mod's own network message (e.g. a machine or factory button) changes an open menu without a click, so those
+            // changes have no click event to belong to; they are synchronized without being captured as slot transactions
+            final boolean modMessageMenu = this.packet instanceof ServerboundCustomPayloadPacket
+                && this.packetPlayer.containerMenu != this.packetPlayer.inventoryMenu;
             try (EffectTransactor ignored = BroadcastInventoryChangesEffect.transact(transactor)) {
+                TrackingUtil.syncingModMessageMenu = modMessageMenu;
                 this.packetPlayer.containerMenu.broadcastChanges();
+            } finally {
+                TrackingUtil.syncingModMessageMenu = false;
             }
         }
         super.close();
