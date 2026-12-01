@@ -4,6 +4,7 @@
   "package": "org.spongepowered.neoforge.mixin.tracker",
   "priority": 1302,
   "mixins": [
+      "network.PacketProcessorMixin_Neo_Tracker",
       "neoforge.common.CommonHooksMixin_Neo_Tracker",
       "server.level.ServerPlayerGameModeMixin_Neo_Tracker",
       "world.item.BoneMealItemMixin_Neo_Tracker",
