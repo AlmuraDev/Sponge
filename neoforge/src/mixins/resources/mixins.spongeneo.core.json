@@ -12,6 +12,7 @@
     "api.event.entity.ChangeEntityWorldEvent_PreMixin_Neo",
     "api.event.entity.ChangeEventWorldEvent_PostMixin_Neo",
     "commands.CommandsMixin_Neo",
+    "core.HolderSet_NamedMixin_Neo",
     "neoforge.NeoForgeMixin_Neo",
     "neoforge.event.entity.EntityTravelToDimensionEventMixin_Neo",
     "neoforge.event.entity.item.ItemTossEventMixin_Neo",
