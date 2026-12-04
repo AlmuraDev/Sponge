@@ -31,7 +31,8 @@ public final class FlyingTeleportHelperFilter extends DefaultTeleportHelperFilte
 
     @Override
     public boolean isSafeFloorMaterial(BlockState blockState) {
-        return ((net.minecraft.world.level.block.state.BlockState) blockState).is(Blocks.CACTUS);
+        // Any floor but cactus (as before 1.14's Material went away; the negation was lost then, making cactus the only safe floor)
+        return !((net.minecraft.world.level.block.state.BlockState) blockState).is(Blocks.CACTUS);
     }
 
 }
