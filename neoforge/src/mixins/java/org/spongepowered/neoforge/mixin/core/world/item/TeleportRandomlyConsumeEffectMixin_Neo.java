@@ -24,6 +24,8 @@
  */
 package org.spongepowered.neoforge.mixin.core.world.item;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -34,23 +36,25 @@ import org.spongepowered.api.event.EventContextKeys;
 import org.spongepowered.api.event.cause.entity.MovementTypes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.common.event.tracking.PhaseTracker;
 
 // Neo PR #3119 (26.1.2.31-beta) changed TeleportRandomlyConsumeEffect#apply to call the new
 // 5-arg randomTeleport(...,ItemStack) overload directly so it can fire EntityTeleportEvent.ItemConsumption.
-// Redirect the 5-arg call here.
+// Wrap the 5-arg call here. A wrap rather than a @Redirect, because mods redirect this call too (GriefDefender
+// protects claims from chorus fruit teleports here) and two @Redirects can't share a call site: the second one
+// failed and stopped the server from starting.
 @Mixin(TeleportRandomlyConsumeEffect.class)
 public abstract class TeleportRandomlyConsumeEffectMixin_Neo {
 
-    @Redirect(method = "apply", at = @At(value = "INVOKE",
+    @WrapOperation(method = "apply", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/LivingEntity;randomTeleport(DDDZLnet/minecraft/tags/TagKey;Lnet/minecraft/world/item/ItemStack;)Z"))
     private boolean neo$createCauseFrameForTeleport(final LivingEntity entity, final double x, final double y, final double z,
-                                                    final boolean changeState, final TagKey<Block> avoidanceTag, final ItemStack consumedStack) {
+                                                    final boolean changeState, final TagKey<Block> avoidanceTag, final ItemStack consumedStack,
+                                                    final Operation<Boolean> original) {
         try (final CauseStackManager.StackFrame frame = PhaseTracker.getInstance().pushCauseFrame()) {
             frame.addContext(EventContextKeys.MOVEMENT_TYPE, MovementTypes.CHORUS_FRUIT.get());
 
-            return entity.randomTeleport(x, y, z, changeState, avoidanceTag, consumedStack);
+            return original.call(entity, x, y, z, changeState, avoidanceTag, consumedStack);
         }
     }
 }
