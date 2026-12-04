@@ -127,7 +127,9 @@ public abstract class CommandSourceStackMixin implements CommandSourceStackBridg
             }
         });
         this.permissions = (incoming) -> {
-            if (this.impl$potentialPermissionNode != null) {
+            // Datapack functions are parsed while datapacks load, before the server is available: Sponge's permission service can't
+            // be asked then, so they get vanilla's check, as without Sponge
+            if (this.impl$potentialPermissionNode != null && Sponge.isServerAvailable()) {
                 final var opLevel = SpongeCommon.server().operatorUserPermissions().level();
                 final String perm = this.impl$potentialPermissionNode.get();
                 // This will register the permission with the first op level we retrieve.
