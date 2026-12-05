@@ -28,7 +28,6 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.core.HolderSet;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-
 import org.spongepowered.neoforge.util.SynchronizedCallbackList;
 
 import java.util.ArrayList;

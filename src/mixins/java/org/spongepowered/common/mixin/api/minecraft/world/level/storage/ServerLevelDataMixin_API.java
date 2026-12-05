@@ -24,10 +24,9 @@
  */
 package org.spongepowered.common.mixin.api.minecraft.world.level.storage;
 
-import org.spongepowered.api.world.weather.WeatherTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.saveddata.WanderingTraderData;
@@ -43,6 +42,7 @@ import org.spongepowered.api.world.server.ServerWorld;
 import org.spongepowered.api.world.server.storage.ServerWorldProperties;
 import org.spongepowered.api.world.weather.Weather;
 import org.spongepowered.api.world.weather.WeatherType;
+import org.spongepowered.api.world.weather.WeatherTypes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.common.SpongeCommon;
 import org.spongepowered.common.accessor.server.level.ServerLevelAccessor;
