@@ -699,4 +699,18 @@ public abstract class PlayerListMixin implements PlayerListBridge {
             this.impl$autoSaveQueue = null;
         }
     }
+
+    @WrapOperation(method = "removeAll",
+        at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;disconnect(Lnet/minecraft/network/chat/Component;)V"))
+    private void impl$keepStoppingWhenDisconnectFails(final net.minecraft.server.network.ServerGamePacketListenerImpl connection,
+        final net.minecraft.network.chat.Component reason, final Operation<Void> original
+    ) {
+        // A failing logout listener must not abort the server stop, or the worlds are never saved.
+        try {
+            original.call(connection, reason);
+        } catch (final RuntimeException | LinkageError e) {
+            PlayerListMixin.LOGGER.error("Error whilst disconnecting {} during server shutdown", connection.player.getGameProfile().name(), e);
+        }
+    }
 }
