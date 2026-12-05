@@ -4,6 +4,7 @@
     "plugin": "org.spongepowered.common.test.gametest.GameTestMixinPlugin",
     "package": "org.spongepowered.common.mixin.gametest",
     "mixins": [
+        "AbstractContainerMenuAccessor_GameTest",
         "BlockBehaviour_BlockStateBaseMixin_GameTest_BlockChangeProbe",
         "BlockMixin_GameTest_BlockChangeProbe",
         "BuiltinTestFunctionsMixin_GameTest",
@@ -20,6 +21,7 @@
         "RegistryDataLoaderMixin_GameTest",
         "ServerGamePacketListenerImplAccessor_GameTest",
         "ServerLevelMixin_GameTest_BlockChangeProbe",
+        "ServerPlayerGameModeAccessor_GameTest",
         "ServerLevel_EntityCallbacksMixin_GameTest",
         "StructureCheckAccessor_GameTest",
         "StructureManagerAccessor_GameTest",
