@@ -75,6 +75,8 @@ public abstract class PlayerMixin_Attack extends LivingEntityMixin_Damage implem
     private final Deque<@Nullable SpongeAttackTracker> attack$trackers = new LinkedList<>();
     // True while a sweep target's tracker is pushed, so only that pushed tracker is popped again
     private boolean attack$sweepTrackerPushed;
+    // attack reads the attack strength before the pre event pushes the attack's tracker, so it is kept here until then
+    private float attack$attackStrength;
 
     @Override
     public final @Nullable SpongeAttackTracker attack$tracker() {
@@ -94,15 +96,13 @@ public abstract class PlayerMixin_Attack extends LivingEntityMixin_Damage implem
             return damage;
         }
 
+        tracker.setAttackStrength(this.attack$attackStrength);
         return tracker.applyStartStep();
     }
 
     @ModifyExpressionValue(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getAttackStrengthScale(F)F"))
     private float attack$captureAttackStrength(final float value) {
-        final SpongeAttackTracker tracker = this.attack$tracker();
-        if (tracker != null) {
-            tracker.setAttackStrength(value);
-        }
+        this.attack$attackStrength = value;
         return value;
     }
 
