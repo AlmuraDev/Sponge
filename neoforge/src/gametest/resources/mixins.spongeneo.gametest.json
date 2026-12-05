@@ -3,6 +3,7 @@
     "parent": "mixins.sponge.parent.json",
     "package": "org.spongepowered.neoforge.mixin.gametest",
     "mixins": [
-        "GameTestMainMixin_Neo"
+        "GameTestMainMixin_Neo",
+        "TeleportRandomlyConsumeEffectMixin_Neo_GameTest"
     ]
 }

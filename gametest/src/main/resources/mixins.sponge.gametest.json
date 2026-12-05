@@ -15,6 +15,7 @@
         "LevelChunkMixin_GameTest_BlockChangeProbe",
         "LevelChunkSectionMixin_GameTest_BlockChangeProbe",
         "LevelMixin_GameTest_BlockChangeProbe",
+        "LivingEntityAccessor_GameTest",
         "MinecraftServerAccessor_GameTest",
         "RegistryDataLoaderMixin_GameTest",
         "ServerGamePacketListenerImplAccessor_GameTest",
