@@ -24,19 +24,19 @@
  */
 package org.spongepowered.neoforge.hook;
 
-import java.util.Objects;
-import java.util.Map;
-import java.util.HashMap;
-import org.spongepowered.plugin.PluginContainer;
-import org.spongepowered.neoforge.launch.plugin.NeoPluginContainer;
-import org.checkerframework.checker.nullness.qual.Nullable;
-import net.neoforged.fml.loading.moddiscovery.ModFile;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.ModContainer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.status.ServerStatus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.moddiscovery.ModFile;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.common.hooks.GeneralHooks;
+import org.spongepowered.neoforge.launch.plugin.NeoPluginContainer;
+import org.spongepowered.plugin.PluginContainer;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 public class NeoGeneralHooks implements GeneralHooks {

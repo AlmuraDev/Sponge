@@ -24,11 +24,11 @@
  */
 package org.spongepowered.common.hooks;
 
-import org.spongepowered.plugin.PluginContainer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.status.ServerStatus;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.common.event.tracking.PhaseTracker;
+import org.spongepowered.plugin.PluginContainer;
 
 import java.util.Optional;
 

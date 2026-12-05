@@ -24,7 +24,6 @@
  */
 package org.spongepowered.common.service.server.permission;
 
-import org.spongepowered.common.hooks.PlatformHooks;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.server.permissions.PermissionLevel;
@@ -37,6 +36,7 @@ import org.spongepowered.api.service.permission.SubjectCollection;
 import org.spongepowered.api.service.permission.SubjectReference;
 import org.spongepowered.api.util.Tristate;
 import org.spongepowered.common.SpongeCommon;
+import org.spongepowered.common.hooks.PlatformHooks;
 import org.spongepowered.common.util.Preconditions;
 
 import java.util.Objects;

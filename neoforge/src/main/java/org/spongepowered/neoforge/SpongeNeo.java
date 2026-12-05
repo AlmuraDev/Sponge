@@ -24,7 +24,6 @@
  */
 package org.spongepowered.neoforge;
 
-import org.spongepowered.neoforge.hook.NeoPermissionHooks;
 import com.google.inject.Inject;
 import net.minecraft.client.Minecraft;
 import net.neoforged.bus.api.IEventBus;
@@ -50,6 +49,7 @@ import org.spongepowered.neoforge.hook.NeoChannelHooks;
 import org.spongepowered.neoforge.hook.NeoEventHooks;
 import org.spongepowered.neoforge.hook.NeoGeneralHooks;
 import org.spongepowered.neoforge.hook.NeoItemHooks;
+import org.spongepowered.neoforge.hook.NeoPermissionHooks;
 import org.spongepowered.neoforge.hook.NeoWorldHooks;
 import org.spongepowered.plugin.builtin.jvm.Plugin;
 
