@@ -71,8 +71,7 @@ public abstract class PlayerMixin_Attack extends LivingEntityMixin_Damage implem
     @Shadow @Final public InventoryMenu inventoryMenu;
     //@formatter:on
 
-    // A LinkedList, as it holds null: a cancelled attack pushes null so its pop at RETURN stays balanced
-    private final Deque<@Nullable SpongeAttackTracker> attack$trackers = new LinkedList<>();
+    private final Deque<SpongeAttackTracker> attack$trackers = new LinkedList<>();
     // True while a sweep target's tracker is pushed, so only that pushed tracker is popped again
     private boolean attack$sweepTrackerPushed;
     // attack reads the attack strength before the pre event pushes the attack's tracker, so it is kept here until then
@@ -88,14 +87,13 @@ public abstract class PlayerMixin_Attack extends LivingEntityMixin_Damage implem
     @ModifyExpressionValue(method = "attack", at = @At("MIXINEXTRAS:EXPRESSION"))
     private float attack$firePreEvent(final float damage, @Local(argsOnly = true) final Entity target, @Local final DamageSource source, @Local final ItemStack weapon, final @Cancellable CallbackInfo ci) {
         final SpongeAttackTracker tracker = SpongeAttackTracker.callAttackPreEvent((org.spongepowered.api.entity.Entity) target, source, damage, weapon);
-        // Pushed even when cancelled (as null, read as "no tracker"), because attack$removeTracker pops at every RETURN after
-        // this point, including the one the cancel takes
-        this.attack$trackers.addLast(tracker);
+        // Not pushed when cancelled: attack$removeTracker does not run at the return the cancel takes
         if (tracker == null) {
             ci.cancel();
             return damage;
         }
 
+        this.attack$trackers.addLast(tracker);
         tracker.setAttackStrength(this.attack$attackStrength);
         return tracker.applyStartStep();
     }
