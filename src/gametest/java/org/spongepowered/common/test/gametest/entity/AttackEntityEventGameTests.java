@@ -48,10 +48,10 @@ import org.spongepowered.common.test.gametest.SpongeGameTests;
 import java.util.Set;
 
 /**
- * Tests cancelling {@link AttackEntityEvent.Pre} for a player's attack. A cancelled attack pushed no attack tracker but
- * still popped one when the attack returned, so the attack threw {@code NoSuchElementException}, as seen when a player
- * attacked in creative. A sweep target whose attack is cancelled must not pop the main attack's tracker either, and the
- * other sweep targets must still be hurt.
+ * Tests cancelling {@link AttackEntityEvent.Pre} for a player's attack. A cancelled attack must leave its target unhurt
+ * and the attack tracker stack as it was, so the next attack still works. Cancelling one sweep target must leave the
+ * main attack and the other sweep targets alone: those must still be hurt, which they were not while the sweep took
+ * its attack strength from a tracker that never had it set.
  */
 @GameTestGroup("attack")
 public final class AttackEntityEventGameTests {
