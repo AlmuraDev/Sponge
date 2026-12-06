@@ -26,16 +26,21 @@ package org.spongepowered.common.mixin.gametest;
 
 import io.netty.channel.Channel;
 import net.minecraft.network.Connection;
+import net.minecraft.network.PacketListener;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 /**
- * The channel of a connection. A mock player's connection writes to an embedded channel, which keeps every packet that
- * the server sent, so that a test can read them.
+ * The channel of a connection, and its packet listener. A mock player's connection writes to an embedded channel, which
+ * keeps every packet that the server sent, so that a test can read them; setting the listener puts a connection in a
+ * protocol stage without the handshake that normally gets it there.
  */
 @Mixin(Connection.class)
 public interface ConnectionAccessor_GameTest {
 
     @Accessor("channel")
     Channel gametest$channel();
+
+    @Accessor("packetListener")
+    void gametest$packetListener(PacketListener listener);
 }
