@@ -25,6 +25,8 @@
 package org.spongepowered.common.mixin.core.network;
 
 import com.google.common.collect.Sets;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
@@ -32,6 +34,7 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.channel.local.LocalAddress;
 import net.minecraft.network.Connection;
+import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.PacketListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -277,5 +280,21 @@ public abstract class ConnectionMixin extends SimpleChannelInboundHandler<Packet
             this.impl$engineConnection = new SpongeServerEngineConnection((Connection) (Object) this);
         }
         this.impl$transactionStore = new TransactionStore(this.impl$engineConnection);
+    }
+
+    /**
+     * A connection that fails while it is still handshaking or answering a server list ping (e.g. the client closed its
+     * multiplayer screen) has no disconnect packet to send: vanilla tried anyway, and every such connection logged
+     * "Sending unknown packet 'clientbound/minecraft:disconnect'" with a stack trace. Those connections are closed
+     * without one, as the client has nothing to show it in.
+     */
+    @WrapOperation(method = "exceptionCaught", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;getSending()Lnet/minecraft/network/protocol/PacketFlow;"))
+    private PacketFlow impl$closeWithoutDisconnectPacketBeforeLogin(final Connection self, final Operation<PacketFlow> original) {
+        final PacketListener listener = this.packetListener;
+        if (listener != null && (listener.protocol() == ConnectionProtocol.HANDSHAKING || listener.protocol() == ConnectionProtocol.STATUS)) {
+            // Takes the branch that disconnects without sending anything
+            return PacketFlow.SERVERBOUND;
+        }
+        return original.call(self);
     }
 }
