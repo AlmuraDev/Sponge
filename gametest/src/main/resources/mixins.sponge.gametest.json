@@ -9,6 +9,7 @@
         "BlockMixin_GameTest_BlockChangeProbe",
         "BuiltinTestFunctionsMixin_GameTest",
         "ChunkSkyLightSourcesMixin_GameTest_BlockChangeProbe",
+        "ConnectionAccessor_GameTest",
         "GameTestHelperMixin_GameTest",
         "GameTestInfoMixin_GameTest",
         "GameTestServerMixin_GameTest",
